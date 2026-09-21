@@ -1,3 +1,5 @@
+import csv
+from enum import nonmember
 from pathlib import Path
 import json
 
@@ -19,11 +21,43 @@ def read_leads():
     except json.JSONDecodeError:
         return []
 
-#CREATE
+#CREATE - Desafio corrigir a inserção de novos leads
 def create_lead(lead_dict):
     leads = read_leads()
     leads.append(lead_dict)
     DB_PATH.write_text(json.dumps(leads, ensure_ascii=False, indent=2), encoding="utf-8")
+
+#BUSCAR LEADS PELA QUERY
+def read_leads_search(query):
+    """Função que busca por lead a partir da query  e RETORNA uma lista os resutados"""
+    leads = read_leads()
+    results = []
+
+    for i, lead in enumerate(leads):
+        txt_lead = f"{lead["name"]} {lead['email']}".lower()
+        print(txt_lead)
+
+        if query in txt_lead:
+            results.append(i, lead)
+
+
+    return results
+
+#EXPORTAR LEADS PARA CSV
+def export_csv():
+    """ Exporta TODOS os leads para CSV e RETORNA o CAMINHO do arquivo CSV"""
+    path_csv = DATA_DIR / "leads.csv"
+    leads = read_leads()
+
+    try:
+        with path_csv.open("w", newline="", encoding="utf-8") as file_csv:
+            writer = csv.DictWriter(file_csv, leads[0].keys())
+            writer.writeheader()
+            for dict_row in leads:
+                writer.writerow(dict_row)
+        return path_csv
+    except PermissionError:
+        return None
 
 if __name__ == "__main__":
     print(read_leads())
